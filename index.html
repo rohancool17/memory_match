@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Vylda: Victory Over Glycemic Variability</title>
+  <!-- Google Fonts: Outfit (For Headlines) & Inter (For UI/Body) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#e6fafb',
+              100: '#c2f2f5',
+              200: '#85e5eb',
+              300: '#47d3dc',
+              400: '#1bbbc5',
+              500: '#009ba4',
+              600: '#007f89',
+              700: '#066770',
+              800: '#0e525a',
+              900: '#10454c',
+              950: '#04272d',
+            },
+          },
+          animation: {
+            'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+            'shake': 'shake 0.4s ease-in-out',
+            'fade-in': 'fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'slide-up': 'slideUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+            'glow-pulse': 'glowPulse 2s infinite alternate',
+          },
+          keyframes: {
+            shake: {
+              '0%, 100%': { transform: 'translateX(0)' },
+              '20%, 60%': { transform: 'translateX(-6px)' },
+              '40%, 80%': { transform: 'translateX(6px)' },
+            },
+            fadeIn: {
+              '0%': { opacity: '0' },
+              '100%': { opacity: '1' },
+            },
+            slideUp: {
+              '0%': { opacity: '0', transform: 'translateY(20px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+            glowPulse: {
+              '0%': { boxShadow: '0 0 10px rgba(71, 211, 220, 0.2)' },
+              '100%': { boxShadow: '0 0 25px rgba(71, 211, 220, 0.6)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  
+  <!-- React UMD Production Builds -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  
+  <!-- Babel Standalone for in-browser JSX compilation -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- Custom Styles for 3D Flipping & Premium Grids -->
+  <style>
+    /* Prevent default touch behaviors on iPad */
+    body {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* 3D Card Flipping Styles */
+    .perspective-1000 {
+      perspective: 1000px;
+    }
+    .preserve-3d {
+      transform-style: preserve-3d;
+    }
+    .backface-hidden {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .rotate-y-180 {
+      transform: rotateY(180deg);
+    }
+    
+    /* Custom Medical Grid Background Pattern */
+    .medical-grid {
+      background-size: 40px 40px;
+      background-image: 
+        linear-gradient(to right, rgba(71, 211, 220, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(71, 211, 220, 0.04) 1px, transparent 1px);
+    }
+
+    /* Glow overlays */
+    .radial-glow-1 {
+      background: radial-gradient(circle, rgba(71, 211, 220, 0.12) 0%, transparent 70%);
+    }
+    .radial-glow-2 {
+      background: radial-gradient(circle, rgba(99, 102, 241, 0.12) 0%, transparent 70%);
+    }
+
+    /* Standard Card Flip Utility */
+    .flipped {
+      transform: rotateY(180deg);
+    }
+
+    /* Smooth transition for SVG Path Morphing and Stroke */
+    path {
+      transition: d 1.5s cubic-bezier(0.4, 0, 0.2, 1), stroke 1.5s ease-in-out;
+    }
+
+    /* Scale effect on non-flipped cards on hover */
+    .card-container:hover:not(.is-flipped) {
+      transform: scale(1.03);
+    }
+  </style>
+</head>
+<body class="h-full overflow-hidden text-slate-100 font-sans antialiased select-none">
+  
+  <!-- Main React Container -->
+    <div id="root" class="h-full">
+    <div id="loading-screen" class="w-full h-full flex flex-col items-center justify-center bg-slate-950 text-slate-400">
+      <div class="h-12 w-12 rounded-xl bg-gradient-to-tr from-brand-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-brand-500/20 border border-brand-400/30 animate-pulse mb-4">
+        <span class="font-display font-extrabold text-2xl text-slate-950 tracking-tighter">V</span>
+      </div>
+      <p class="font-display text-xs tracking-widest text-slate-500 uppercase animate-pulse">Initializing Clinical System...</p>
+    </div>
+  </div>
+
+  <!-- React Code Block -->
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo } = React;
+
+    // Web Audio Synthesizer for high-end medical sound effects
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+      }
+
+      init() {
+        if (!this.ctx) {
+          this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+      }
+
+      playClick() {
+        if (this.muted) return;
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(600, this.ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(1000, this.ctx.currentTime + 0.05);
+        
+        gain.gain.setValueAtTime(0.08, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.06);
+        
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.06);
+      }
+
+      playSuccess() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        
+        // Beautiful clinical double-chime (Major 3rd)
+        const playTone = (freq, startTime, duration) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, startTime);
+          
+          gain.gain.setValueAtTime(0, startTime);
+          gain.gain.linearRampToValueAtTime(0.12, startTime + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+          
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          
+          osc.start(startTime);
+          osc.stop(startTime + duration);
+        };
+
+        playTone(523.25, now, 0.4); // C5
+        playTone(659.25, now + 0.08, 0.5); // E5
+      }
+
+      playError() {
+        if (this.muted) return;
+        this.init();
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(160, this.ctx.currentTime);
+        osc.frequency.setValueAtTime(120, this.ctx.currentTime + 0.08);
+        
+        gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 0.2);
+        
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        
+        osc.start();
+        osc.stop(this.ctx.currentTime + 0.2);
+      }
+
+      playComplete() {
+        if (this.muted) return;
+        this.init();
+        const now = this.ctx.currentTime;
+        
+        // Harmonious chord for success state
+        const chord = [392.00, 523.25, 659.25, 783.99]; // G4, C5, E5, G5
+        chord.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          
+          gain.gain.setValueAtTime(0, now + idx * 0.08);
+          gain.gain.linearRampToValueAtTime(0.08, now + idx * 0.08 + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.8);
+          
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.8);
+        });
+      }
+    }
+
+    const sound = new SoundEngine();
+
+    // Data definitions
+    const INITIAL_CARDS = [
+      { id: 1, text: "Dhanurasana", type: "pose", pairId: 1, category: "Yoga Therapy" },
+      { id: 2, text: "Improved insulin secretion", type: "benefit", pairId: 1, category: "Clinical Efficacy" },
+      { id: 3, text: "Viparita Karani", type: "pose", pairId: 2, category: "Yoga Therapy" },
+      { id: 4, text: "Manage stress-induced sugar spikes", type: "benefit", pairId: 2, category: "Clinical Efficacy" },
+      { id: 5, text: "Vylda", type: "brand", pairId: 3, category: "Optimal Control" },
+      { id: 6, text: "VOV (Victory Over Variability)", type: "brand-concept", pairId: 3, category: "Clinical Goal" }
+    ];
+
+    function App() {
+      const [cards, setCards] = useState([]);
+      const [selected, setSelected] = useState([]);
+      const [matchedPairs, setMatchedPairs] = useState([]);
+      const [wrongPair, setWrongPair] = useState([]);
+      const [moves, setMoves] = useState(0);
+      const [isMuted, setIsMuted] = useState(false);
+      const [isCompleted, setIsCompleted] = useState(false);
+      const [showIntro, setShowIntro] = useState(true);
+      const [glycemicState, setGlycemicState] = useState('unstable'); // 'unstable' | 'stabilizing' | 'flat'
+
+      // Fisher-Yates Shuffle
+      const shuffleCards = () => {
+        const arr = [...INITIAL_CARDS];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+      };
+
+      // Start / Reset game
+      const initGame = () => {
+        setCards(shuffleCards());
+        setSelected([]);
+        setMatchedPairs([]);
+        setWrongPair([]);
+        setMoves(0);
+        setIsCompleted(false);
+        setGlycemicState('unstable');
+      };
+
+      // Shuffling cards on mount
+      useEffect(() => {
+        initGame();
+      }, []);
+
+      // Toggle sound
+      const toggleSound = () => {
+        sound.muted = !isMuted;
+        setIsMuted(!isMuted);
+      };
+
+      // Card click logic
+      const handleCardClick = (index) => {
+        if (selected.length === 2 || matchedPairs.includes(cards[index].pairId) || selected.includes(index)) {
+          return;
+        }
+
+        sound.playClick();
+        const nextSelected = [...selected, index];
+        setSelected(nextSelected);
+
+        if (nextSelected.length === 2) {
+          setMoves(m => m + 1);
+          const card1 = cards[nextSelected[0]];
+          const card2 = cards[nextSelected[1]];
+
+          if (card1.pairId === card2.pairId) {
+            // Match found
+            setTimeout(() => {
+              sound.playSuccess();
+              setMatchedPairs(prev => {
+                const next = [...prev, card1.pairId];
+                if (next.length === 3) {
+                  // Game Complete
+                  setTimeout(() => {
+                    sound.playComplete();
+                    setIsCompleted(true);
+                    // Start glycemic stabilization timeline
+                    setTimeout(() => setGlycemicState('stabilizing'), 800);
+                    setTimeout(() => setGlycemicState('flat'), 2200);
+                  }, 800);
+                }
+                return next;
+              });
+              setSelected([]);
+            }, 300);
+          } else {
+            // Mismatch
+            setWrongPair(nextSelected);
+            sound.playError();
+            
+            // Flash red for 500ms then flip back, allowing faster clinician gameplay
+            setTimeout(() => {
+              setSelected([]);
+              setWrongPair([]);
+            }, 600);
+          }
+        }
+      };
+
+      return (
+        <div className="relative w-full h-full bg-slate-950 flex flex-col items-center justify-between p-6 md:p-10 select-none overflow-hidden medical-grid">
+          
+          {/* Background Glow Elements */}
+          <div className="absolute top-1/4 left-1/4 w-[500px] h-[500px] rounded-full radial-glow-1 pointer-events-none animate-pulse-slow"></div>
+          <div className="absolute bottom-1/4 right-1/4 w-[600px] h-[600px] rounded-full radial-glow-2 pointer-events-none animate-pulse-slow"></div>
+
+          {/* Header Section */}
+          <header className="w-full max-w-5xl flex items-center justify-between z-10 border-b border-slate-800 pb-4">
+            <div className="flex items-center space-x-3">
+              <div className="h-10 w-10 rounded-lg bg-gradient-to-tr from-brand-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-brand-500/20 border border-brand-400/30">
+                <span className="font-display font-extrabold text-2xl text-slate-950 tracking-tighter">V</span>
+              </div>
+              <div>
+                <h1 className="font-display text-2xl font-bold tracking-tight text-white flex items-center">
+                  Vylda
+                  <span className="ml-2 text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-400 border border-brand-500/20">
+                    VOV
+                  </span>
+                </h1>
+                <p className="text-xs text-slate-400">Victory Over Glycemic Variability</p>
+              </div>
+            </div>
+
+            <div className="flex items-center space-x-6">
+              <div className="flex items-center space-x-8 text-sm">
+                <div className="text-center">
+                  <p className="text-[10px] text-slate-500 uppercase tracking-widest">Flips</p>
+                  <p className="font-display text-lg font-bold text-slate-200">{moves}</p>
+                </div>
+                <div className="text-center">
+                  <p className="text-[10px] text-slate-500 uppercase tracking-widest">Progress</p>
+                  <p className="font-display text-lg font-bold text-brand-400">{matchedPairs.length} / 3</p>
+                </div>
+              </div>
+
+              <button 
+                onClick={toggleSound}
+                className="w-10 h-10 flex items-center justify-center rounded-full bg-slate-900 border border-slate-800 text-slate-400 hover:text-white hover:border-slate-700 transition-all active:scale-95"
+                title={isMuted ? "Unmute sound" : "Mute sound"}
+              >
+                <i className={`fa-solid ${isMuted ? 'fa-volume-mute text-red-400' : 'fa-volume-up text-brand-400'}`}></i>
+              </button>
+            </div>
+          </header>
+
+          {/* Core App Content Area */}
+          <main className="w-full flex-grow flex items-center justify-center py-6 z-10 max-w-5xl">
+            
+            {showIntro && (
+              <div className="absolute inset-0 bg-slate-950/95 backdrop-blur-md z-20 flex flex-col items-center justify-center p-6 text-center animate-fade-in">
+                <div className="max-w-xl bg-gradient-to-b from-slate-900 to-slate-950 p-8 rounded-2xl border border-slate-800 shadow-2xl shadow-brand-500/5">
+                  <div className="h-16 w-16 mx-auto mb-6 rounded-2xl bg-gradient-to-tr from-brand-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-brand-500/20 border border-brand-400/30">
+                    <span className="font-display font-extrabold text-4xl text-slate-950 tracking-tighter">V</span>
+                  </div>
+                  
+                  <h2 className="font-display text-3xl font-extrabold text-white mb-2">Vylda Memory Match</h2>
+                  <p className="text-brand-400 font-semibold tracking-wide uppercase text-xs mb-6">Victory Over Glycemic Variability</p>
+                  
+                  <p className="text-slate-300 text-sm leading-relaxed mb-6">
+                    Matching the right treatment to the right patient profile ensures long-term protection. 
+                    Vylda perfectly matches your clinical need for a flat, predictable 24-hour glycemic profile.
+                  </p>
+
+                  <div className="bg-slate-950/80 p-4 rounded-xl border border-slate-800 mb-8 text-left text-xs space-y-2 text-slate-400">
+                    <p className="font-medium text-slate-300 mb-1">How to Play:</p>
+                    <p>• Match <strong>Yoga poses</strong> with their respective <strong>clinical outcomes</strong>.</p>
+                    <p>• Match <strong>Vylda</strong> to its core clinical concept, <strong>Victory Over Variability (VOV)</strong>.</p>
+                    <p>• Unmatched cards flash red briefly. Clear all 3 pairs to reveal the 24-hour stabilization curve.</p>
+                  </div>
+
+                  <button 
+                    onClick={() => { sound.playClick(); setShowIntro(false); }}
+                    className="w-full py-4 rounded-xl bg-gradient-to-r from-brand-600 to-cyan-500 hover:from-brand-500 hover:to-cyan-400 font-display font-bold text-slate-950 shadow-lg shadow-brand-500/20 transition-all hover:shadow-brand-500/35 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-98"
+                  >
+                    Start Matching Demo
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {!isCompleted ? (
+              /* 3x2 Grid View for iPad (landscape optimized) */
+              <div className="grid grid-cols-3 gap-6 w-full max-w-4xl max-h-[500px] h-full transition-all duration-700">
+                {cards.map((card, idx) => {
+                  const isSelected = selected.includes(idx);
+                  const isMatched = matchedPairs.includes(card.pairId);
+                  const isWrong = wrongPair.includes(idx);
+                  const showFront = isSelected || isMatched;
+
+                  return (
+                    <div 
+                      key={card.id} 
+                      onClick={() => handleCardClick(idx)}
+                      className={`perspective-1000 w-full h-44 cursor-pointer card-container ${showFront ? 'is-flipped' : ''} transition-transform duration-300`}
+                    >
+                      <div className={`relative w-full h-full preserve-3d duration-500 transition-transform ${showFront ? 'flipped' : ''} ${isWrong ? 'animate-shake' : ''}`}>
+                        
+                        {/* CARD BACK: Elegant Medical Geometry */}
+                        <div className="absolute inset-0 w-full h-full rounded-2xl bg-gradient-to-b from-slate-900 to-slate-950 border border-slate-800/80 shadow-lg hover:border-brand-500/30 transition-all duration-300 flex flex-col items-center justify-center backface-hidden overflow-hidden">
+                          {/* Abstract Grid Background for back of card */}
+                          <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#47d3dc_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                          
+                          {/* Gold & Cyan Geometric Lines Pattern */}
+                          <svg className="absolute w-full h-full opacity-35" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                              <linearGradient id="backGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#00F2FE" />
+                                <stop offset="100%" stop-color="#4FACFE" />
+                              </linearGradient>
+                            </defs>
+                            <path d="M10,20 Q30,5 50,60 T90,100" fill="none" stroke="url(#backGrad)" stroke-width="0.75" />
+                            <path d="M10,100 Q30,115 50,60 T90,20" fill="none" stroke="#F59E0B" stroke-width="0.5" />
+                          </svg>
+
+                          {/* Stylized Vylda Symbol */}
+                          <div className="relative z-10 w-12 h-12 rounded-xl bg-slate-950 flex items-center justify-center border border-slate-800 shadow-md">
+                            <span className="font-display font-extrabold text-xl text-brand-400 tracking-tighter">V</span>
+                          </div>
+                          
+                          <div className="absolute bottom-3 text-[9px] uppercase tracking-widest text-slate-500 font-semibold font-display">
+                            Vylda Match
+                          </div>
+                        </div>
+
+                        {/* CARD FRONT: Premium Glassmorphism content */}
+                        <div className={`absolute inset-0 w-full h-full rounded-2xl bg-slate-900/90 backdrop-blur-md flex flex-col items-center justify-center p-4 backface-hidden rotate-y-180 border transition-all duration-300
+                          ${isMatched 
+                            ? 'border-emerald-500/60 shadow-[0_0_20px_rgba(16,185,129,0.15)] bg-slate-900/95' 
+                            : isWrong 
+                              ? 'border-red-500/80 shadow-[0_0_25px_rgba(239,68,68,0.25)] bg-red-950/15' 
+                              : isSelected 
+                                ? 'border-brand-500/60 shadow-[0_0_20px_rgba(71,211,220,0.15)] bg-slate-900/95' 
+                                : 'border-slate-700/50'
+                          }`}
+                        >
+                          {/* Tiny Category Header */}
+                          <span className={`text-[9px] font-semibold uppercase tracking-wider mb-2 px-2 py-0.5 rounded-full ${
+                            card.type === 'brand' || card.type === 'brand-concept' 
+                              ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' 
+                              : card.type === 'pose' 
+                                ? 'bg-cyan-500/10 text-cyan-400 border border-cyan-500/20' 
+                                : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20'
+                          }`}>
+                            {card.category}
+                          </span>
+                          
+                          {/* Dynamic Text */}
+                          <p className={`text-center font-display text-sm font-semibold tracking-wide ${
+                            isMatched ? 'text-emerald-400' : 'text-white'
+                          }`}>
+                            {card.text}
+                          </p>
+
+                          {/* Match Locked Icon Overlay */}
+                          {isMatched && (
+                            <div className="absolute top-2 right-2 text-emerald-400 animate-bounce">
+                              <i className="fa-solid fa-circle-check text-xs"></i>
+                            </div>
+                          )}
+
+                          {/* Incorrect Icon Overlay */}
+                          {isWrong && (
+                            <div className="absolute top-2 right-2 text-red-400 animate-pulse">
+                              <i className="fa-solid fa-circle-xmark text-xs"></i>
+                            </div>
+                          )}
+                        </div>
+
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              
+              /* COMPLETION STATE: Glycemic Stabilization Animation & Slogan Reveal */
+              <div className="w-full max-w-4xl bg-slate-900/60 border border-slate-800 rounded-2xl p-8 backdrop-blur-lg shadow-2xl flex flex-col items-center animate-slide-up">
+                
+                {/* Victory Emblem */}
+                <div className="w-14 h-14 rounded-full bg-gradient-to-tr from-brand-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-brand-500/20 border border-brand-400/30 mb-6">
+                  <i className="fa-solid fa-check text-2xl text-slate-950"></i>
+                </div>
+
+                <h2 className="font-display text-3xl font-extrabold text-white text-center mb-1">
+                  Clinical Match Complete
+                </h2>
+                <p className="text-xs text-brand-400 uppercase tracking-widest font-semibold mb-6">
+                  Victory Over Glycemic Variability with Vylda
+                </p>
+
+                {/* GLYCEMIC CURVE SVG STABILIZATION GRID */}
+                <div className="relative w-full h-48 bg-slate-950/90 rounded-xl border border-slate-800 p-4 mb-8 overflow-hidden">
+                  {/* Grid Line Overlays */}
+                  <div className="absolute inset-0 opacity-15 bg-[linear-gradient(to_bottom,rgba(71,211,220,0.1)_1px,transparent_1px)] [background-size:100%_25%]"></div>
+                  
+                  {/* Target range guidelines */}
+                  <div className="absolute top-[25%] left-2 text-[9px] text-red-500/80 font-mono font-medium">Hyperglycemic Zone (&gt;180 mg/dL)</div>
+                  <div className="absolute top-[45%] bottom-[25%] left-0 right-0 bg-emerald-500/5 border-y border-dashed border-emerald-500/10 flex items-center">
+                    <span className="ml-2 text-[9px] text-emerald-400 font-mono font-medium">Target Glucose Range (70-140 mg/dL)</span>
+                  </div>
+                  <div className="absolute bottom-[10%] left-2 text-[9px] text-yellow-500/80 font-mono font-medium">Hypoglycemic Zone (&lt;70 mg/dL)</div>
+
+                  {/* Actual animated path */}
+                  <svg className="absolute inset-0 w-full h-full" viewBox="0 0 800 200" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="unstableGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#ef4444" />
+                        <stop offset="30%" stop-color="#f97316" />
+                        <stop offset="60%" stop-color="#facc15" />
+                        <stop offset="100%" stop-color="#ef4444" />
+                      </linearGradient>
+                      <linearGradient id="stableGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#10b981" />
+                        <stop offset="50%" stop-color="#06b6d4" />
+                        <stop offset="100%" stop-color="#10b981" />
+                      </linearGradient>
+                      <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+                        <feGaussianBlur stdDeviation="4" result="blur" />
+                        <feComposite in="SourceGraphic" in2="blur" operator="over" />
+                      </filter>
+                    </defs>
+
+                    {/* The Morphing Glycemic Line */}
+                    <path 
+                      fill="none" 
+                      strokeWidth="3.5"
+                      filter="url(#glow)"
+                      className="transition-all duration-[1500ms] ease-in-out"
+                      stroke={glycemicState === 'flat' ? 'url(#stableGrad)' : 'url(#unstableGrad)'}
+                      d={
+                        glycemicState === 'unstable'
+                          ? "M 0 60 Q 100 190, 200 40 T 400 170 T 600 30 T 800 130" // Large jagged excursions
+                          : glycemicState === 'stabilizing'
+                            ? "M 0 100 Q 100 120, 200 90 T 400 105 T 600 95 T 800 100" // Narrower fluctuations
+                            : "M 0 100 L 800 100" // Completely flat 24-hr line
+                      }
+                    />
+
+                    {/* Pulsing indicator on curve */}
+                    {glycemicState === 'flat' && (
+                      <circle cx="400" cy="100" r="5" fill="#10b981" filter="url(#glow)">
+                        <animate attributeName="r" values="4;8;4" dur="2s" repeatCount="indefinite" />
+                      </circle>
+                    )}
+                  </svg>
+                  
+                  {/* Legend info overlay */}
+                  <div className="absolute bottom-2 right-2 flex items-center space-x-4 bg-slate-950/80 px-3 py-1.5 rounded-lg border border-slate-800 text-[10px]">
+                    <div className="flex items-center space-x-1.5">
+                      <span className={`w-2.5 h-2.5 rounded-full ${glycemicState === 'flat' ? 'bg-emerald-400' : 'bg-red-500'} transition-all`}></span>
+                      <span className="text-slate-400 font-semibold uppercase">
+                        {glycemicState === 'unstable' && "High Glycemic Variability (GV)"}
+                        {glycemicState === 'stabilizing' && "Stabilizing Variability..."}
+                        {glycemicState === 'flat' && "Predictable 24-Hr Flat Profile"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Brand Slogan Reveal */}
+                <div className="text-center mb-8 max-w-2xl px-4">
+                  <h3 className="font-display text-2xl md:text-3xl font-extrabold text-white leading-tight mb-4 tracking-tight">
+                    "Match the Right Control. <span className="bg-gradient-to-r from-brand-400 to-cyan-300 bg-clip-text text-transparent">Vylda: Victory Over Glycemic Variability.</span>"
+                  </h3>
+                  
+                  <p className="text-slate-300 text-sm leading-relaxed mb-6 font-light">
+                    Matching the right treatment to the right patient profile ensures long-term protection. 
+                    <strong>Vylda</strong> perfectly matches your clinical need for a flat, predictable 24-hour glycemic profile.
+                  </p>
+
+                  {/* 3 Column match results review */}
+                  <div className="grid grid-cols-3 gap-4 text-left">
+                    <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                      <p className="text-[9px] uppercase tracking-wider text-cyan-400 font-semibold mb-1">Pillar 1</p>
+                      <p className="text-xs font-bold text-white mb-0.5">Dhanurasana</p>
+                      <p className="text-[10px] text-slate-400">Stimulates insulin secretion</p>
+                    </div>
+                    <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                      <p className="text-[9px] uppercase tracking-wider text-cyan-400 font-semibold mb-1">Pillar 2</p>
+                      <p className="text-xs font-bold text-white mb-0.5">Viparita Karani</p>
+                      <p className="text-[10px] text-slate-400">Manages stress-induced spikes</p>
+                    </div>
+                    <div className="bg-slate-950/60 p-3 rounded-xl border border-slate-800/80">
+                      <p className="text-[9px] uppercase tracking-wider text-amber-400 font-semibold mb-1">Ultimate Control</p>
+                      <p className="text-xs font-bold text-white mb-0.5">Vylda (VOV)</p>
+                      <p className="text-[10px] text-slate-400">Predictable 24h stability</p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Action Button Grid */}
+                <div className="flex items-center space-x-4 w-full max-w-sm">
+                  <button 
+                    onClick={() => { sound.playClick(); initGame(); }}
+                    className="flex-1 py-3.5 rounded-xl bg-gradient-to-r from-brand-600 to-cyan-500 hover:from-brand-500 hover:to-cyan-400 font-display font-bold text-slate-950 shadow-lg shadow-brand-500/20 transition-all hover:shadow-brand-500/35 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95"
+                  >
+                    Play Again
+                  </button>
+                  
+                  <button 
+                    onClick={() => { sound.playClick(); setShowIntro(true); }}
+                    className="py-3.5 px-6 rounded-xl bg-slate-950 border border-slate-800 hover:border-slate-700 hover:text-white transition-all text-slate-400 font-display font-semibold active:scale-95"
+                  >
+                    Intro Screen
+                  </button>
+                </div>
+
+              </div>
+            )}
+          </main>
+
+          {/* Footer Area */}
+          <footer className="w-full text-center z-10 border-t border-slate-900 pt-4 flex flex-col md:flex-row items-center justify-between text-xs text-slate-500 max-w-5xl">
+            <p>© 2026 Vylda. All rights reserved. Medical Clinical Demo Tool.</p>
+            <p className="mt-2 md:mt-0 font-medium text-slate-400">
+              Target Profile: Long-Term Glycemic Predictability (VOV)
+            </p>
+          </footer>
+
+        </div>
+      );
+    }
+
+    // Render the App
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
